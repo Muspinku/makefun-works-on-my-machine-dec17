@@ -13,7 +13,17 @@ ENTRY = (
 )
 
 
+def validate_entry(text: str) -> None:
+    """Enforce the bounty gate before anything is written to disk."""
+    length = len(text)
+    assert 1 <= length <= 280, f"entry length {length} outside 1-280 characters"
+    assert text.strip(), "entry must not be only whitespace"
+    assert "\n" not in text.strip(), "entry must be a single line"
+    text.encode("utf-8")  # raises if the text is not encodable as UTF-8
+
+
 def main() -> None:
+    validate_entry(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
